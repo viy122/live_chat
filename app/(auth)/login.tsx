@@ -5,7 +5,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Link } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
 
 export default function LoginScreen() {
@@ -26,7 +26,6 @@ export default function LoginScreen() {
       email: email.trim(),
       password,
     });
-    // Don't navigate here — RootGuard handles it when session updates
     if (error) {
       setLoading(false);
       setErrorMsg(error.message);
@@ -39,13 +38,19 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.inner}>
-        <Text style={styles.logo}>LiveChat</Text>
-        <Text style={styles.subtitle}>Sign in to continue</Text>
+        {/* Messenger-style logo */}
+        <View style={styles.logoWrap}>
+          <View style={styles.logoCircle}>
+            <MaterialCommunityIcons name="chat" size={38} color="#fff" />
+          </View>
+          <Text style={styles.logoText}>Messenger</Text>
+          <Text style={styles.subtitle}>Log in to your account</Text>
+        </View>
 
         <TextInput
           style={[styles.input, errorMsg ? styles.inputError : null]}
-          placeholder="Email"
-          placeholderTextColor="#6b5a8e"
+          placeholder="Email or phone number"
+          placeholderTextColor="#6E6E73"
           autoCapitalize="none"
           keyboardType="email-address"
           value={email}
@@ -56,7 +61,7 @@ export default function LoginScreen() {
           <TextInput
             style={styles.inputInner}
             placeholder="Password"
-            placeholderTextColor="#6b5a8e"
+            placeholderTextColor="#6E6E73"
             secureTextEntry={!showPassword}
             value={password}
             onChangeText={(t) => { setPassword(t); setErrorMsg(''); }}
@@ -65,7 +70,7 @@ export default function LoginScreen() {
             <Ionicons
               name={showPassword ? 'eye-off-outline' : 'eye-outline'}
               size={20}
-              color="#8b7aaa"
+              color="#A0A0A5"
             />
           </TouchableOpacity>
         </View>
@@ -79,9 +84,15 @@ export default function LoginScreen() {
         >
           {loading
             ? <ActivityIndicator color="#fff" size="small" />
-            : <Text style={styles.btnText}>Sign In</Text>
+            : <Text style={styles.btnText}>Log In</Text>
           }
         </TouchableOpacity>
+
+        <View style={styles.dividerRow}>
+          <View style={styles.dividerLine} />
+          <Text style={styles.dividerText}>OR</Text>
+          <View style={styles.dividerLine} />
+        </View>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>Don't have an account? </Text>
@@ -95,40 +106,51 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#120d1e' },
-  inner: { flex: 1, justifyContent: 'center', paddingHorizontal: 28 },
-  logo: { fontSize: 38, fontWeight: '800', color: '#a78bfa', textAlign: 'center', marginBottom: 8, letterSpacing: 1 },
-  subtitle: { fontSize: 15, color: '#8b7aaa', textAlign: 'center', marginBottom: 40 },
+  container: { flex: 1, backgroundColor: '#1A1A1A' },
+  inner: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
+  logoWrap: { alignItems: 'center', marginBottom: 36 },
+  logoCircle: {
+    width: 72, height: 72, borderRadius: 36,
+    backgroundColor: '#0084FF', alignItems: 'center',
+    justifyContent: 'center', marginBottom: 14,
+    shadowColor: '#0084FF', shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5, shadowRadius: 12, elevation: 8,
+  },
+  logoText: { fontSize: 28, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.3, marginBottom: 6 },
+  subtitle: { fontSize: 14, color: '#A0A0A5' },
   input: {
-    borderWidth: 1.5, borderColor: '#3d2f6b', borderRadius: 14,
-    paddingHorizontal: 18, paddingVertical: 14, fontSize: 15,
-    marginBottom: 14, color: '#d4c5f5', backgroundColor: '#1e1530',
+    borderWidth: 1, borderColor: '#3A3A3C', borderRadius: 12,
+    paddingHorizontal: 16, paddingVertical: 14, fontSize: 15,
+    marginBottom: 12, color: '#FFFFFF', backgroundColor: '#242526',
   },
   inputWrapper: {
     flexDirection: 'row', alignItems: 'center',
-    borderWidth: 1.5, borderColor: '#3d2f6b', borderRadius: 14,
-    backgroundColor: '#1e1530', marginBottom: 14,
+    borderWidth: 1, borderColor: '#3A3A3C', borderRadius: 12,
+    backgroundColor: '#242526', marginBottom: 12,
   },
   inputError: { borderColor: '#f87171' },
   inputInner: {
-    flex: 1, paddingHorizontal: 18, paddingVertical: 14,
-    fontSize: 15, color: '#d4c5f5',
+    flex: 1, paddingHorizontal: 16, paddingVertical: 14,
+    fontSize: 15, color: '#FFFFFF',
   },
   eyeBtn: { paddingHorizontal: 14 },
   errorText: {
-    color: '#f87171', fontSize: 13, marginBottom: 12,
+    color: '#f87171', fontSize: 13, marginBottom: 10,
     textAlign: 'center', fontWeight: '500',
   },
   btn: {
-    backgroundColor: '#7c3aed', borderRadius: 14,
+    backgroundColor: '#0084FF', borderRadius: 12,
     paddingVertical: 15, alignItems: 'center', marginTop: 4,
-    shadowColor: '#7c3aed', shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.45, shadowRadius: 10, elevation: 6,
+    shadowColor: '#0084FF', shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4, shadowRadius: 10, elevation: 6,
     minHeight: 50, justifyContent: 'center',
   },
-  btnDisabled: { opacity: 0.7 },
-  btnText: { color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.5 },
-  footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 28 },
-  footerText: { color: '#8b7aaa', fontSize: 14 },
-  link: { color: '#a78bfa', fontSize: 14, fontWeight: '700' },
+  btnDisabled: { opacity: 0.6 },
+  btnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 20 },
+  dividerLine: { flex: 1, height: 1, backgroundColor: '#3A3A3C' },
+  dividerText: { color: '#6E6E73', marginHorizontal: 12, fontSize: 13, fontWeight: '600' },
+  footer: { flexDirection: 'row', justifyContent: 'center' },
+  footerText: { color: '#A0A0A5', fontSize: 14 },
+  link: { color: '#0084FF', fontSize: 14, fontWeight: '700' },
 });

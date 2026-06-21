@@ -24,7 +24,7 @@ function RootGuard() {
   }, [session, loading]); // segments intentionally excluded — only react to auth changes
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#120d1e' } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#1A1A1A' } }}>
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(app)" />
     </Stack>
@@ -36,7 +36,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthProvider>
         <RootGuard />
-        <StatusBar style="light" backgroundColor="#120d1e" />
+        <StatusBar style="light" backgroundColor="#242526" />
       </AuthProvider>
     </GestureHandlerRootView>
   );

@@ -6,8 +6,8 @@ import {
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
-import { generateId } from '@/lib/uuid';
 import { useAuth } from '@/context/AuthContext';
+import { generateId } from '@/lib/uuid';
 
 type Profile = { id: string; username: string };
 
@@ -55,24 +55,28 @@ export default function NewGroupScreen() {
       user_id: uid,
     }));
     await supabase.from('chat_members').insert(members);
-
     router.replace({ pathname: '/(app)/chat/[id]', params: { id: chatId } });
   };
 
-  if (loading) return <ActivityIndicator style={{ flex: 1, backgroundColor: '#120d1e' }} color="#a78bfa" />;
+  if (loading) return <ActivityIndicator style={{ flex: 1, backgroundColor: '#1A1A1A' }} color="#0084FF" />;
 
   return (
     <View style={styles.container}>
+      {/* Group name input */}
       <View style={styles.nameRow}>
+        <View style={styles.nameIcon}>
+          <Ionicons name="camera-outline" size={20} color="#0084FF" />
+        </View>
         <TextInput
           style={styles.input}
           placeholder="Group name"
-          placeholderTextColor="#6b5a8e"
+          placeholderTextColor="#6E6E73"
           value={groupName}
           onChangeText={setGroupName}
         />
       </View>
 
+      {/* Selected chips */}
       {selected.size > 0 && (
         <View style={styles.chips}>
           {Array.from(selected).map(id => {
@@ -80,21 +84,22 @@ export default function NewGroupScreen() {
             return (
               <TouchableOpacity key={id} style={styles.chip} onPress={() => toggle(id)}>
                 <Text style={styles.chipText}>{u?.username}</Text>
-                <Ionicons name="close" size={12} color="#a78bfa" />
+                <Ionicons name="close-circle" size={15} color="#A0A0A5" style={{ marginLeft: 4 }} />
               </TouchableOpacity>
             );
           })}
         </View>
       )}
 
-      <Text style={styles.label}>ADD MEMBERS</Text>
+      <Text style={styles.label}>ADD PEOPLE</Text>
+
       <FlatList
         data={users}
         keyExtractor={u => u.id}
         renderItem={({ item }) => {
           const isSelected = selected.has(item.id);
           return (
-            <TouchableOpacity style={styles.row} onPress={() => toggle(item.id)}>
+            <TouchableOpacity style={styles.row} onPress={() => toggle(item.id)} activeOpacity={0.7}>
               <View style={styles.avatar}>
                 <Text style={styles.avatarText}>{item.username[0].toUpperCase()}</Text>
               </View>
@@ -108,51 +113,63 @@ export default function NewGroupScreen() {
         ItemSeparatorComponent={() => <View style={styles.divider} />}
       />
 
-      <TouchableOpacity style={styles.btn} onPress={create} disabled={creating}>
-        <Text style={styles.btnText}>{creating ? 'Creating…' : 'Create Group'}</Text>
+      <TouchableOpacity
+        style={[styles.btn, creating && { opacity: 0.6 }]}
+        onPress={create}
+        disabled={creating}
+      >
+        {creating
+          ? <ActivityIndicator color="#fff" size="small" />
+          : <Text style={styles.btnText}>Create Group</Text>
+        }
       </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#120d1e' },
-  nameRow: { padding: 16, borderBottomWidth: 1, borderColor: '#1e1530' },
+  container: { flex: 1, backgroundColor: '#1A1A1A' },
+  nameRow: {
+    flexDirection: 'row', alignItems: 'center',
+    padding: 16, borderBottomWidth: 1, borderColor: '#3A3A3C',
+  },
+  nameIcon: {
+    width: 44, height: 44, borderRadius: 22,
+    backgroundColor: '#3A3A3C', alignItems: 'center',
+    justifyContent: 'center', marginRight: 14,
+  },
   input: {
-    borderWidth: 1.5, borderColor: '#3d2f6b', borderRadius: 12,
-    paddingHorizontal: 16, paddingVertical: 13, fontSize: 15,
-    color: '#d4c5f5', backgroundColor: '#1e1530',
+    flex: 1, fontSize: 16, color: '#FFFFFF',
+    borderBottomWidth: 1, borderColor: '#0084FF', paddingBottom: 4,
   },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12, paddingTop: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 14, paddingTop: 12 },
   chip: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: '#2a1f3d', borderRadius: 20, borderWidth: 1, borderColor: '#3d2f6b',
-    paddingHorizontal: 11, paddingVertical: 5, margin: 4,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: '#3A3A3C', borderRadius: 20,
+    paddingHorizontal: 12, paddingVertical: 6, margin: 4,
   },
-  chipText: { fontSize: 13, color: '#a78bfa', fontWeight: '600' },
+  chipText: { fontSize: 13, color: '#FFFFFF', fontWeight: '500' },
   label: {
-    fontSize: 11, color: '#8b7aaa', fontWeight: '700', letterSpacing: 1,
-    paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8,
+    fontSize: 11, color: '#6E6E73', fontWeight: '700', letterSpacing: 0.8,
+    paddingHorizontal: 16, paddingTop: 18, paddingBottom: 8,
   },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 11 },
   avatar: {
     width: 46, height: 46, borderRadius: 23,
-    backgroundColor: '#2a1f3d', alignItems: 'center', justifyContent: 'center', marginRight: 13,
-    borderWidth: 1.5, borderColor: '#3d2f6b',
+    backgroundColor: '#3A3A3C', alignItems: 'center',
+    justifyContent: 'center', marginRight: 14,
   },
-  avatarText: { fontSize: 17, fontWeight: '700', color: '#a78bfa' },
-  username: { flex: 1, fontSize: 15, color: '#d4c5f5', fontWeight: '500' },
+  avatarText: { fontSize: 17, fontWeight: '700', color: '#FFFFFF' },
+  username: { flex: 1, fontSize: 15, color: '#FFFFFF' },
   check: {
     width: 24, height: 24, borderRadius: 12, borderWidth: 2,
-    borderColor: '#3d2f6b', alignItems: 'center', justifyContent: 'center',
+    borderColor: '#6E6E73', alignItems: 'center', justifyContent: 'center',
   },
-  checkSelected: { backgroundColor: '#7c3aed', borderColor: '#7c3aed' },
-  divider: { height: 1, backgroundColor: '#1e1530', marginLeft: 75 },
+  checkSelected: { backgroundColor: '#0084FF', borderColor: '#0084FF' },
+  divider: { height: 1, backgroundColor: '#2C2C2E', marginLeft: 76 },
   btn: {
-    margin: 16, backgroundColor: '#7c3aed', borderRadius: 14,
-    paddingVertical: 15, alignItems: 'center',
-    shadowColor: '#7c3aed', shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4, shadowRadius: 10, elevation: 6,
+    margin: 16, backgroundColor: '#0084FF', borderRadius: 12,
+    paddingVertical: 15, alignItems: 'center', minHeight: 50, justifyContent: 'center',
   },
-  btnText: { color: '#fff', fontSize: 16, fontWeight: '700', letterSpacing: 0.5 },
+  btnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });
